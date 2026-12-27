@@ -1,1 +1,3 @@
-# wonderlog-sutam.github.io
+# WonderLog 일지 보기
+
+업무일지 보기 화면 (보기 전용). 로그인하고 관리자 선생님이 허용한 계정만 일지를 볼 수 있어요.
