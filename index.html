@@ -141,13 +141,15 @@ button.lab{border:0;background:none;color:inherit;padding:8px 4px;font-size:inhe
 .pv .bk.xk{display:flex;align-items:center;justify-content:center;font-size:40px!important;font-weight:700;letter-spacing:14px;color:#111}
 
 body.boss #parts,body.boss #sheets,body.boss #v-log>.bar,body.boss #clsbox,body.boss #bkbox,body.boss #heir,body.boss #m1,body.boss #m2{display:none}
-body.boss #tabs{display:none}
+body.boss #tabs,body.boss #v-log>.top,body.boss #days{display:none}
+body.boss #btwo{max-width:1000px}body.boss #btwo .top{justify-content:flex-start}body.boss #bcal button:disabled{opacity:.35}
+#bpdf,#bimg{display:none}body.boss #bpdf,body.boss #bimg{display:inline-block}body.boss #talk,body.boss #tri,body.boss #pdf2,body.boss #img3{display:none!important}body.boss #pm2{display:inline}
 body.boss .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#fff;max-width:620px}
 body.boss .days button{border:0;padding:5px 0;font-size:13px;font-weight:400;line-height:1.3}
 body.boss .days button b{display:block;font-size:17px}
 body.boss .days button.on{background:#111;color:#fff}
 body.boss #bl,body.boss #bsum{max-width:620px}
-body.boss #bsum{margin:14px 0 8px;font-weight:700;color:#111;min-height:1.5em}
+body.boss #bsum{margin:0 0 10px;font-size:15px;font-weight:700;color:#111;min-height:1.5em}
 body.boss .bnote{margin:18px 0 4px;line-height:1.7}
 body.boss .item.off{border:1px solid #bbb;color:#777;background:#f3f3f1;padding:10px 12px;margin-bottom:10px;white-space:pre-line}
 body.boss .item.off b,body.boss .item b{display:block}
@@ -171,7 +173,7 @@ body.boss #hd{padding-top:calc(7px + env(safe-area-inset-top));padding-left:calc
     <div class="tabs" id="tabs"><button type="button" data-s="0">월·화</button><button type="button" data-s="1">수·목</button><button type="button" data-s="2">금·토</button></div>
     <div class="days" id="days"></div>
     <div class="parts" id="parts"><button type="button" data-p="1">1교시<small>5:00~7:30</small></button><button type="button" data-p="2">2교시<small>7:30~10:00</small></button><button type="button" data-p="3">마무리</button></div>
-    <div class="sheets" id="sheets"></div><p class="msg" id="bsum" role="status"></p><div id="bl"></div>
+    <div class="sheets" id="sheets"></div><div class="two" id="btwo"><div id="bcbox"><div class="top"><div class="wk"><button id="bprev" type="button" aria-label="지난달">‹</button><div class="lab" id="blab"></div><button id="bnext" type="button" aria-label="다음달">›</button><button id="bnow" type="button">오늘</button></div></div><div class="cal" id="bcal"></div></div><div><p class="msg" id="bsum" role="status"></p><div id="bl"></div></div></div>
     <div class="bar"><button id="done" type="button" class="pri">완성된 업무일지 보기</button><button id="pdf" type="button" class="save">이 장 PDF 보내기</button><span class="msg" id="pm"></span></div>
   </section>
 
@@ -215,16 +217,18 @@ body.boss #hd{padding-top:calc(7px + env(safe-area-inset-top));padding-left:calc
     <div class="top"><div class="wk"><button id="back" type="button">‹ 일지로</button></div><div class="wk"><button id="m1" type="button">하루</button><button id="m2" type="button">이틀</button></div></div>
     <h2>완성된 업무일지 <span class="msg" id="dlab"></span></h2>
     <div><div class="view" id="view"></div></div>
-    <div class="bar always"><button id="talk" type="button" class="pri">카톡으로 보내기</button><span class="tri" id="tri"><button id="img2" type="button" class="save">하루<br>이미지 보내기</button><button id="imgp1" type="button" class="save">1교시<br>이미지 보내기</button><button id="imgp2" type="button" class="save">2교시<br>이미지 보내기</button></span><button id="pdf2" type="button" class="save">이틀 PDF 보내기</button><button id="img3" type="button" class="save">이틀 이미지 보내기</button><span class="msg" id="pm2" role="status"></span></div>
+    <div class="bar always"><button id="talk" type="button" class="pri">카톡으로 보내기</button><span class="tri" id="tri"><button id="img2" type="button" class="save">하루<br>이미지 보내기</button><button id="imgp1" type="button" class="save">1교시<br>이미지 보내기</button><button id="imgp2" type="button" class="save">2교시<br>이미지 보내기</button></span><button id="pdf2" type="button" class="save">이틀 PDF 보내기</button><button id="img3" type="button" class="save">이틀 이미지 보내기</button><button id="bpdf" type="button" class="pri">PDF로 내려받기</button><button id="bimg" type="button" class="save">이미지로 저장</button><span class="msg" id="pm2" role="status"></span></div>
   </section>
 </div>
 <div id="pv" class="pv" aria-hidden="true"></div>
 
 
 
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
 <script>
 (function(){const P='wl.',g=k=>{try{return localStorage.getItem(P+k)||''}catch(e){return ''}};
-window.Phone={loadAll:()=>'{}',saveDay:()=>true,get:g,put:(k,v)=>{try{localStorage.setItem(P+k,String(v));return true}catch(e){return false}},file:()=>false,talk:()=>false,hasTalk:()=>false,pick(){}};})();
+window.Phone={loadAll:()=>'{}',saveDay:()=>true,get:g,put:(k,v)=>{try{localStorage.setItem(P+k,String(v));return true}catch(e){return false}},file:(name,mime,b64)=>{try{const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return true}catch(e){return false}},talk:()=>false,hasTalk:()=>false,pick(){}};})();
 </script>
 <script>{
 const $=i=>document.getElementById(i);
@@ -441,7 +445,7 @@ function show(v){
   if(v==='log')render(); if(v==='cal')drawCal(); if(v==='find')drawFind(); if(v==='done')drawDone(); if(v==='set')drawSet();
   scrollTo(0,0);
 }
-function go(d,p){flush();cur=workday(d);if(p)part=p;show(peer?'done':'log')}
+function go(d,p){flush();cur=workday(d);bMonth=new Date(cur.getFullYear(),cur.getMonth(),1);if(p)part=p;show(peer?'done':'log')}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){leave();show(b.dataset.v)}};
 $('prev').onclick=()=>go(addDays(cur,-7)); $('next').onclick=()=>go(addDays(cur,7));
 $('today').onclick=()=>go(new Date());
@@ -547,7 +551,7 @@ async function shot(btn,what,ds,job){
     await document.fonts.ready;
     const old=cur; cur=parse(ds); const [a,b]=pair(); $('pv').innerHTML=paper(); cur=old;
     const shrunk=fit($('pv')); await job(a,b);
-    note(what+'를 만들어 다운로드 > 업무일지 폴더에도 저장했어요'+(shrunk?' (내용이 많아 글씨를 줄였어요)':''));
+    note(what+'를 내려받았어요. 다운로드 폴더에서 볼 수 있어요'+(shrunk?' (내용이 많아 글씨를 줄였어요)':''));
   }catch(err){note(err&&err.code==='declined'?'저장을 취소했어요':what+'를 만들지 못했어요')}
   $('pv').innerHTML=''; btn.disabled=false;
 }
@@ -589,6 +593,18 @@ const savePart=(ds,n,btn)=>shot(btn,n+'교시 이미지',ds,async a=>{
   }finally{$('pv').classList.remove('only','only1','only2')}
 });
 $('imgp1').onclick=e=>savePart(fmt(cur),1,e.currentTarget); $('imgp2').onclick=e=>savePart(fmt(cur),2,e.currentTarget);
+/* 보기 화면: 보고 있는 날 하루치를 PDF(A4 세로)나 이미지로 내려받는다 */
+const whoTag=()=>peer&&peer.name?peer.name.replace(/[\\/:*?"<>|\s]+/g,'')+'_':'';
+const oneDay=(ds,a)=>snapPaper({scale:2.5,x:ds===a?22:585,y:24,width:516,height:716});
+$('bimg').onclick=e=>{const ds=fmt(cur);shot(e.currentTarget,'이미지',ds,async a=>{
+  const cv=await oneDay(ds,a), blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  await dl.save({filename:`업무일지_${whoTag()}${ds}.png`,data:blob});
+})};
+$('bpdf').onclick=e=>{const ds=fmt(cur);shot(e.currentTarget,'PDF',ds,async a=>{
+  const cv=await oneDay(ds,a), pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'}), w=190, h=w*716/516;
+  pdf.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,(297-h)/2,w,h);
+  await dl.save({filename:`업무일지_${whoTag()}${ds}.pdf`,data:pdf.output('blob')});
+})};
 /* 이틀치 한 장 */
 $('img3').onclick=e=>shot(e.currentTarget,'이틀 이미지',fmt(cur),async(a,b)=>{
   const cv=await snapPaper({scale:2});
@@ -736,7 +752,7 @@ function syncNow(){               // 이미 맞추는 중이면 끝난 뒤 한 �
     try{
       if(composing){next=3000;return}
       flush(); if(dirty.size)throw {disk:true};
-      if(!asked){const q=await roleOf(me.uid,await token());if(!me)throw {gone:true};asked=true;if(q){me.role=q;me.name=gotName;me.owner=gotOwner;Phone.put('me',JSON.stringify(me));if(view==='set')drawAdm()}bossUs=null;bossDay={};if(view==='log')drawBoss();await takeHeir(gotHeir)}
+      if(!asked){const q=await roleOf(me.uid,await token());if(!me)throw {gone:true};asked=true;if(q){me.role=q;me.name=gotName;me.owner=gotOwner;Phone.put('me',JSON.stringify(me));if(view==='set')drawAdm()}bossUs=null;bossDay={};bossMon={};if(view==='log')drawBoss();await takeHeir(gotHeir)}
       const a=await pull(), b=await push();
       idle=a||b?0:idle+1; if(idle>10)next=60000;        // 한동안 바뀐 것이 없으면 덜 자주 묻는다
       lastOk=Date.now();Phone.put('lastOk',String(lastOk));
@@ -775,7 +791,7 @@ function drawAcc(){
   $('bye').hidden=me.role!=='member'; if(me.role!=='member')$('byebox').hidden=true;
   $('awhen').textContent=lastOk?`마지막으로 확인한 시각 ${fmt(new Date(lastOk))===fmt(new Date())?'오늘':short(fmt(new Date(lastOk)))} ${hm(lastOk)}`:'확인하는 중…';
 }
-function out(){leave();bossUs=null;bossDay={};inh=null;Phone.put('inh','');me=null;idTok='';pend=null;joining=false;clearTimeout(syncTimer);Phone.put('me','');$('tl').innerHTML='';$('jc').value='';listAt=0;say('로그인이 필요해요');drawAcc()}
+function out(){leave();bossUs=null;bossDay={};bossMon={};inh=null;Phone.put('inh','');me=null;idTok='';pend=null;joining=false;clearTimeout(syncTimer);Phone.put('me','');$('tl').innerHTML='';$('jc').value='';listAt=0;say('로그인이 필요해요');drawAcc()}
 const why=x=>x.say||(x.net?'인터넷 연결을 확인해 주세요':x.http===429?'오늘 쓸 수 있는 양을 다 썼어요. 내일 다시 해 주세요':/TOO_MANY/.test(x.msg||'')?'여러 번 틀려서 잠시 막혔어요. 조금 뒤 다시 해 주세요':/EMAIL_EXISTS/.test(x.msg||'')?'이미 가입한 이메일이에요. 로그인해 주세요':/WEAK_PASSWORD/.test(x.msg||'')?'비밀번호를 더 길게 정해 주세요':/INVALID_EMAIL/.test(x.msg||'')?'이메일 주소를 다시 확인해 주세요':/PASSWORD|EMAIL|CREDENTIALS|USER/.test(x.msg||'')?'이메일이나 비밀번호가 맞지 않아요':'잘 되지 않았어요. 잠시 뒤 다시 해 주세요');
 /* 이 기기를 그 계정으로 쓰기 시작한다 */
 async function enter(j,role){
@@ -975,7 +991,39 @@ async function bossUsers(){
   if(!me||me.uid!==who)return [];
   return bossUs=us.filter(u=>u.any).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 }
+let bMonth=new Date(cur.getFullYear(),cur.getMonth(),1), bossMon={};      // bMonth: 달력에 보이는 달, bossMon: 달 → 받은 시각
+function drawBCal(){
+  const ok=!!(me&&me.role==='admin'); $('bcbox').hidden=!ok; if(!ok)return;
+  const y=bMonth.getFullYear(),m=bMonth.getMonth(),n=new Date(y,m+1,0).getDate(),t=fmt(new Date()),c=fmt(cur),us=bossUs||[];
+  $('blab').textContent=`${y}년 ${m+1}월`;
+  let h=WK.map(w=>`<span>${w}</span>`).join('')+'<span></span>'.repeat(bMonth.getDay());
+  for(let i=1;i<=n;i++){const d=new Date(y,m,i),s=fmt(d),got=(bossDay[s]||{d:{}}).d,k=us.filter(u=>filled(got[u.id]||{})).length;
+    h+=`<button type="button" data-go="${s}"${d.getDay()?'':' disabled'} class="${s===c?'on':''}${s===t?' now':''}" aria-label="${long(s)}${k?`, 선생님 ${k}명이 씀`:''}">${i}${k?'<i></i>':''}</button>`}
+  $('bcal').innerHTML=h;
+  bossMonth(fmt(bMonth).slice(0,7));
+}
+/* 달력에 점을 찍으려고 그 달 일지를 선생님마다 한 번에 받는다 */
+function bossMonth(ym){
+  if(!me||me.role!=='admin'||Date.now()-(bossMon[ym]||0)<60000)return; bossMon[ym]=Date.now();
+  const who=me.uid, mon=bossMon;
+  (async()=>{
+    const us=await bossUsers(), by={};
+    const f=(u,op,d)=>({fieldFilter:{field:{fieldPath:'__name__'},op,value:{referenceValue:FB.root+'/users/'+u.id+'/days/'+ym+d}}});
+    await Promise.all(us.map(async u=>{
+      const r=await dbCall(FB.root+'/users/'+u.id+':runQuery',{structuredQuery:{from:[{collectionId:'days'}],where:{compositeFilter:{op:'AND',filters:[f(u,'GREATER_THAN_OR_EQUAL','-01'),f(u,'LESS_THAN_OR_EQUAL','-31')]}}}});
+      for(const x of r)if(x.document)try{(by[x.document.name.split('/').pop()]||(by[x.document.name.split('/').pop()]={}))[u.id]=JSON.parse(x.document.fields.b.stringValue)}catch(e){}
+    }));
+    if(!me||me.uid!==who||mon!==bossMon)return;
+    const at=Date.now(); for(let i=1;i<=31;i++){const ds=ym+'-'+pad(i);bossDay[ds]={at,d:by[ds]||{}}}
+    if(view==='log')drawBoss();
+  })().catch(()=>{if(mon===bossMon)mon[ym]=0});
+}
+$('bprev').onclick=()=>{bMonth=new Date(bMonth.getFullYear(),bMonth.getMonth()-1,1);drawBCal()};
+$('bnext').onclick=()=>{bMonth=new Date(bMonth.getFullYear(),bMonth.getMonth()+1,1);drawBCal()};
+$('bnow').onclick=()=>go(new Date());
+$('bcal').onclick=e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)go(parse(b.dataset.go))};
 function drawBoss(){
+  drawBCal();
   const ds=fmt(cur), box=$('bl'), sum=$('bsum'), seq=++bossSeq;
   const note=(t,btn)=>{sum.textContent='';box.innerHTML=`<p class="bnote">${t}</p>`+(btn?'<div class="bar always"><button type="button" class="pri" data-set="1">'+btn+'</button></div>':'')};
   if(!me)return note('로그인하면 선생님들의 일지를 볼 수 있어요.','로그인하러 가기');
@@ -995,7 +1043,7 @@ function drawBoss(){
     const us=await bossUsers(), t=await token(), d={};
     await Promise.all(us.map(async u=>{try{d[u.id]=JSON.parse((await getDoc('users/'+u.id+'/days/'+ds,t)).fields.b.stringValue)}catch(e){if(e.http!==404&&!(e instanceof SyntaxError))throw e}}));
     if(!me||me.uid!==who)return;
-    bossDay[ds]={at:Date.now(),d}; if(seq===bossSeq&&view==='log'&&fmt(cur)===ds)paint();
+    bossDay[ds]={at:Date.now(),d}; if(seq===bossSeq&&view==='log'&&fmt(cur)===ds){paint();drawBCal()}
   })().catch(x=>{if(seq===bossSeq){sum.textContent='';box.innerHTML=`<p class="bnote">${esc(x.http===403?'볼 수 있는 자격이 바뀌었어요. 설정에서 다시 확인을 눌러 주세요.':why(x))}</p>`}});
 }
 $('bl').onclick=e=>{
