@@ -143,6 +143,7 @@ button.lab{border:0;background:none;color:inherit;padding:8px 4px;font-size:inhe
 body.boss #parts,body.boss #sheets,body.boss #v-log>.bar,body.boss #clsbox,body.boss #bkbox,body.boss #heir,body.boss #m1,body.boss #m2{display:none}
 body.boss #tabs,body.boss #v-log>.top,body.boss #days{display:none}
 body.boss #btwo{max-width:1000px}body.boss #btwo .top{justify-content:flex-start}body.boss #bcal button:disabled{opacity:.35}
+.pv .who{position:absolute;top:-30px;right:2px;font-size:13px;font-weight:700;white-space:nowrap}
 #bpdf,#bimg{display:none}body.boss #bpdf,body.boss #bimg{display:inline-block}body.boss #talk,body.boss #tri,body.boss #pdf2,body.boss #img3{display:none!important}body.boss #pm2{display:inline}
 body.boss .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#fff;max-width:620px}
 body.boss .days button{border:0;padding:5px 0;font-size:13px;font-weight:400;line-height:1.3}
@@ -545,7 +546,7 @@ function half(ds,cls){
     <div class="r1"><div>수업반: ${esc(v['c'+n])}</div><div>특이사항: ${esc(v['s'+n])}</div></div>
     ${v['x'+n]?'<div class="bk xk">휴강</div>':`<div class="bk"><div class="bb"><b>진도</b>${esc(v['p'+n])}</div><div class="bb"><b>과제</b>${esc(v['h'+n])}</div></div>`}</div></div>`;
   return `<div class="ph ${cls}">
-    <div class="ttl"><span>${d.getMonth()+1}월</span><span>${d.getDate()}일</span><span>${WK[d.getDay()]}요일</span></div>
+    <div class="ttl"><span>${d.getMonth()+1}월</span><span>${d.getDate()}일</span><span>${WK[d.getDay()]}요일</span></div>${peer&&peer.name?`<div class="who">${esc(peer.name)} 선생님</div>`:''}
     ${per(1)}${per(2)}
     <div class="ft"><div class="fa">결석생: <b>${esc(v.ab)}</b></div><div class="fl"><b>보충수업 명단</b>${esc(v.bc)}</div>
       <div class="fr"><b>익일 특이사항</b>${esc(v.nx)}
