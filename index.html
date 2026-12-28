@@ -465,6 +465,16 @@ let lastDay=fmt(new Date());
 function onBack2Front(){const t=fmt(new Date());if(t!==lastDay){lastDay=t;leave();go(new Date())}wide=true;syncNow()}
 
 /* ---------- 이동 ---------- */
+/* 웹에서 폰의 뒤로가기: 페이지를 나가지 않고 화면 안에서 한 단계씩 돌아간다. 더 돌아갈 곳이 없으면 나간다 */
+let armed=false;                 // 뒤로가기를 한 번 받아 줄 기록을 쌓아 두었는지
+const dlgOpen=()=>{const d=document.getElementById('dlg');return !!d&&!d.hidden};
+const canBack=()=>dlgOpen()||!!peer||view!=='log';
+function arm(){if(!armed&&canBack()){try{history.pushState({wl:1},'')}catch(e){return}armed=true}}
+addEventListener('popstate',()=>{
+  armed=false;
+  if(dlgOpen()){document.getElementById('dlg').hidden=true;arm();return}
+  if(goBack())arm(); else history.back();
+});
 function show(v){
   $('back').textContent=rdBack?'‹ 일지 보기로':'‹ 달력으로';
   flush(); view=v;
@@ -472,7 +482,7 @@ function show(v){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='set'?'set':v==='read'||v==='done'&&rdBack?'read':'log')));
   if(v==='read')drawRead();
   if(v==='log')render(); if(v==='cal')drawCal(); if(v==='find')drawFind(); if(v==='done')drawDone(); if(v==='set')drawSet();
-  scrollTo(0,0);
+  scrollTo(0,0); arm();
 }
 function go(d,p){flush();cur=workday(d);bMonth=new Date(cur.getFullYear(),cur.getMonth(),1);if(p)part=p;show(peer?'done':'log')}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){leave();show(b.dataset.v)}};
@@ -968,7 +978,7 @@ $('tl').onclick=e=>{
 function admRefresh(){listAt=0;return drawAdm()}
 /* ---------- 처음 관리자: 일지 넘기기, 관리자 지정 ---------- */
 let dlgOk=null, dlgU=null;
-function ask(title,html,okText,fn){$('dh').textContent=title;$('db').innerHTML=html;$('dok').textContent=okText;$('dok').hidden=!fn;$('dok').disabled=false;$('dm').textContent='';dlgOk=fn;$('dlg').hidden=false}
+function ask(title,html,okText,fn){$('dh').textContent=title;$('db').innerHTML=html;$('dok').textContent=okText;$('dok').hidden=!fn;$('dok').disabled=false;$('dm').textContent='';dlgOk=fn;$('dlg').hidden=false;arm()}
 const dlgWhy=x=>x.http===403?'새 잠금 규칙을 게시한 뒤에 쓸 수 있어요.':why(x);
 const dlgDone=()=>{$('dlg').hidden=true;admRefresh()};
 $('dno').onclick=()=>{$('dlg').hidden=true};
