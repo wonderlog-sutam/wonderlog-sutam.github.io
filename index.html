@@ -656,7 +656,14 @@ let cursor=getJ('cursor',null);  // 어디까지 받았는지 [시각, 문서 �
 let clsT=getJ('clsT',0);         // 수업반 이름을 고친 시각
 if(!clsT&&Phone.get('classes')){clsT=1;Phone.put('clsT','1')}
 let idTok='', idExp=0, busy=null, again=false, syncTimer=null, lastOk=getJ('lastOk',0), wide=true, composing=false, closing=false, idle=0, asked=false, told=false;
-addEventListener('compositionstart',()=>{composing=true}); addEventListener('compositionend',()=>{composing=false});
+let compAt=0;
+addEventListener('compositionstart',()=>{composing=true;compAt=Date.now()}); addEventListener('compositionupdate',()=>{compAt=Date.now()}); addEventListener('compositionend',()=>{composing=false});
+addEventListener('focusout',()=>{composing=false});
+/* 글자를 조합하던 칸이 가려지거나 사라지면 '끝났다'는 신호가 안 와서 composing 이 켜진 채 남고, 그러면 서버에 올리지 못한다.
+   그래서 지금도 정말 쓰고 있는지 다시 본다: 쓰는 칸이 화면에 있고, 15초 안에 글자를 조합한 적이 있어야 한다 */
+const typing=()=>{const a=document.activeElement;
+  if(composing&&!(a&&a.isConnected&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.getClientRects().length&&Date.now()-compAt<15000))composing=false;
+  return composing};
 
 const canon=v=>{const o={},t={};for(const k of K){if(v[k])o[k]=v[k];if(v._t&&v._t[k])t[k]=v._t[k]}o._t=t;return JSON.stringify(o)};
 const canonC=()=>JSON.stringify({v:flat(),s:SLOTS,t:clsT});
@@ -765,7 +772,7 @@ async function push(){
 function redraw(){               // 받은 내용을 화면에
   if(view==='log'){
     const a=document.activeElement, box=a&&a.dataset.k&&a.closest('[data-d]');
-    if(box&&!composing){const v=(cache[box.dataset.d]||{})[a.dataset.k]||'';if(a.value!==v){a.value=v;if(a.tagName==='TEXTAREA')grow(a)}}
+    if(box&&!typing()){const v=(cache[box.dataset.d]||{})[a.dataset.k]||'';if(a.value!==v){a.value=v;if(a.tagName==='TEXTAREA')grow(a)}}
     applyDom();
   }
   if(view==='cal')drawCal(); if(view==='find')drawFind(); if(view==='done')drawDone();
@@ -779,7 +786,7 @@ function syncNow(){               // 이미 맞추는 중이면 끝난 뒤 한 �
   busy=(async()=>{
     let next=30000;
     try{
-      if(composing){next=3000;return}
+      if(typing()){next=3000;return}
       flush(); if(dirty.size)throw {disk:true};
       if(!asked){const q=await roleOf(me.uid,await token());if(!me)throw {gone:true};asked=true;if(q){me.role=q;me.name=gotName;me.owner=gotOwner;Phone.put('me',JSON.stringify(me));if(view==='set')drawAdm()}bossUs=null;bossDay={};bossMon={};if(view==='log')drawBoss();if(view==='read')drawRead();await takeHeir(gotHeir)}
       const a=await pull(), b=await push();
@@ -1144,7 +1151,7 @@ $('forgot').onclick=async()=>{
   try{await authCall('sendOobCode',{requestType:'PASSWORD_RESET',email});tell('비밀번호를 새로 정하는 메일을 보냈어요. 안 보이면 스팸함도 봐 주세요')}
   catch(x){tell(x.net?why(x):'메일을 보내지 못했어요. 이메일을 확인해 주세요')}
 };
-$('now').onclick=async()=>{tell('확인하는 중…');again=false;asked=false;await syncNow();if($('am').textContent==='확인하는 중…')tell(me&&me.role==='admin'?'선생님들의 일지를 볼 수 있어요':'아직 보기가 허용되지 않았어요')};
+$('now').onclick=async()=>{composing=false;tell('확인하는 중…');again=false;asked=false;await syncNow();if($('am').textContent==='확인하는 중…')tell(me&&me.role==='admin'?'선생님들의 일지를 볼 수 있어요':'아직 보기가 허용되지 않았어요')};
 $('out').onclick=()=>{flush();$('byebox').hidden=true;out();tell('로그아웃했어요')};
 drawAcc();
 /* 글자 칸에 쓰다가 단추를 누르면 아래 메뉴가 나타나며 누른 것이 빗나가던 문제: 단추가 눌린 다음에 칸에서 빠져나온다 */
